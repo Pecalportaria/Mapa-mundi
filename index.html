@@ -893,9 +893,9 @@ function sky(lo){
   const Q3=[0,0,0],PJ=v=>{const a=v[0]*cg+v[1]*sg,b=-v[0]*sg+v[1]*cg,u=-sl*a+cl*b,w=-sp*cl*a-sp*sl*b+cp*v[2];Q3[0]=cx+K*(u*cr-w*sr);Q3[1]=cy-K*(u*sr+w*cr);Q3[2]=cp*cl*a+cp*sl*b+sp*v[2];return Q3};   // vetor reutilizado: sem criar milhares de arrays por quadro
   const E=23.4393*RAD,ce=Math.cos(E),se=Math.sin(E),ec=(x,y,z)=>{const n=Math.hypot(x,y,z);return[x/n,(y*ce-z*se)/n,(y*se+z*ce)/n]};
   const M=(357.529+.98560028*d)*RAD,lam=(280.459+.98564736*d)*RAD+(1.915*Math.sin(M)+.02*Math.sin(2*M))*RAD,Rs=1.00014-.01671*Math.cos(M);
-  const stp=(LITE||FAST)?3:lo?2:1,rs=K*.1;ctx.globalAlpha=.04*stp;
+  const stp=(LITE||FAST)?(FAST&&QL>=1?4:3):lo?2:1,rs=K*.1;ctx.globalAlpha=.04*stp;
   for(let i=0;i<SKY.mw.length;i+=stp){const q=PJ(SKY.mw[i]);if(q[2]<0)ctx.drawImage(SKY.sw,q[0]-rs,q[1]-rs,2*rs,2*rs)}
-  ctx.globalAlpha=.1*stp;for(let i=0;i<(LITE?0:SKY.dust.length);i+=stp){const q=PJ(SKY.dust[i]);if(q[2]<0)ctx.drawImage(SKY.sk,q[0]-rs*.8,q[1]-rs*.8,1.6*rs,1.6*rs)}
+  ctx.globalAlpha=.1*stp;for(let i=0;i<SKY.dust.length;i+=stp*(LITE?2:1)){const q=PJ(SKY.dust[i]);if(q[2]<0)ctx.drawImage(SKY.sk,q[0]-rs*.8,q[1]-rs*.8,1.6*rs,1.6*rs)}
   ctx.globalAlpha=1;
   for(let c=0;c<6;c++){ctx.fillStyle=`rgba(${SKY.GC[c>>1]},${c&1?.95:.55})`;const A=SKY.gs[c];for(let i=0;i<A.length;i+=stp){const q=PJ(A[i]);if(q[2]<0)ctx.fillRect(q[0],q[1],A[i][3],A[i][3])}}
   for(let i=0;i<SKY.st.length;i+=FAST?2:1){const t=SKY.st[i],q=PJ(t);if(q[2]<0){ctx.fillStyle=t[5];ctx.fillRect(q[0],q[1],t[4],t[4])}}
@@ -924,7 +924,7 @@ function draw(lo){
   const FULL=VA<Math.PI/2-.02;   // globo cobre a tela inteira: céu e halo ficam escondidos, não desenha
   let tp=PERF?performance.now():0;const mk=k=>{if(PERF){const n=performance.now();TM[k]=(TM[k]||0)*.9+(n-tp)*.1;tp=n}};
   ctx.fillStyle='#02050b';ctx.fillRect(0,0,W,H);
-  if(!FULL&&!(FAST&&QL>=1)){sky(lo);mk('céu')}
+  if(!FULL){sky(lo);mk('céu')}   // a Via Láctea fica sempre visível; em movimento só usa menos pontos
   if(!FULL){let g=ctx.createRadialGradient(cx,cy,R*.97,cx,cy,R*1.18);g.addColorStop(0,'rgba(110,170,255,.55)');g.addColorStop(1,'rgba(110,170,255,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.18,0,TAU);ctx.fill()}
   if(ready)globe(lo);else{ctx.fillStyle='#1a5a96';ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill()}
